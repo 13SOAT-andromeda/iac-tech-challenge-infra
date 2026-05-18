@@ -1,3 +1,65 @@
+terraform {
+  required_version = ">= 1.0.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+
+  backend "s3" {
+    bucket = "tech-challenge-bucket-andromeda-local"
+    key    = "terraform.tfstate"
+    region = "us-east-1"
+    endpoints = {
+      s3       = "http://localhost:4566"
+      iam      = "http://localhost:4566"
+      sts      = "http://localhost:4566"
+      dynamodb = "http://localhost:4566"
+    }
+    access_key                  = "test"
+    secret_key                  = "test"
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = false
+    use_path_style              = true
+  }
+}
+
+provider "aws" {
+  region                      = "us-east-1"
+  access_key                  = "test"
+  secret_key                  = "test"
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = false
+  s3_use_path_style           = true
+
+  endpoints {
+    ec2            = "http://localhost:4566"
+    ecr            = "http://localhost:4566"
+    eks            = "http://localhost:4566"
+    rds            = "http://localhost:4566"
+    iam            = "http://localhost:4566"
+    s3             = "http://localhost:4566"
+    sns            = "http://localhost:4566"
+    sqs            = "http://localhost:4566"
+    lambda         = "http://localhost:4566"
+    dynamodb       = "http://localhost:4566"
+    cloudwatchlogs = "http://localhost:4566"
+    apigateway     = "http://localhost:4566"
+  }
+
+  default_tags {
+    tags = {
+      Terraform   = "true"
+      Environment = "localstack"
+      Project     = "tech-challenge"
+    }
+  }
+}
+
 locals {
   cluster_name = "eks-tech-challenge-local"
 }
@@ -26,24 +88,12 @@ module "eks" {
   repository_url = module.ecr_api.repository_url
 }
 
-module "ecr_api" {
-  source          = "../modules/ecr"
-  repository_name = "tech-challenge-repo"
-}
-
-module "ecr_auth" {
-  source          = "../modules/ecr"
-  repository_name = "tech-challenge-user-authentication-repo"
-}
-
-module "ecr_authz" {
-  source          = "../modules/ecr"
-  repository_name = "tech-challenge-user-authorizer-repo"
-}
-
-module "ecr_notif" {
-  source          = "../modules/ecr"
-  repository_name = "tech-challenge-notification-service-repo"
+module "s3" {
+  source      = "../modules/s3"
+  bucket_name = var.bucket_name
+  tags = {
+    Environment = "localstack"
+  }
 }
 
 # Lambdas Reais (PackageType Image)
@@ -54,7 +104,7 @@ module "lambda_user_authentication" {
   image_uri     = "${module.ecr_auth.repository_url}:${var.image_tag}"
   role_arn      = aws_iam_role.eks_local.arn
   environment_variables = {
-    DB_SSLMODE = "disable" # LocalStack não exige SSL por padrão
+    DB_SSLMODE  = "disable"
     PROJECT_ENV = "localstack"
   }
 }
@@ -73,46 +123,4 @@ module "lambda_notification_service" {
   package_type  = "Image"
   image_uri     = "${module.ecr_notif.repository_url}:${var.image_tag}"
   role_arn      = aws_iam_role.eks_local.arn
-}
-
-# Catalog API Infrastructure
-resource "aws_sns_topic" "catalog_events" {
-  name = "catalog-events-topic"
-}
-
-module "ecr_catalog" {
-  source          = "../modules/ecr"
-  repository_name = "tech-challenge-catalog-api-repo"
-}
-
-module "sqs_catalog_events" {
-  source     = "../modules/sqs"
-  queue_name = "catalog-events-queue"
-}
-
-resource "aws_sns_topic_subscription" "catalog_events_sqs_target" {
-  topic_arn = aws_sns_topic.catalog_events.arn
-  protocol  = "sqs"
-  endpoint  = module.sqs_catalog_events.queue_arn
-}
-
-resource "aws_sqs_queue_policy" "catalog_events_allow_sns" {
-  queue_url = module.sqs_catalog_events.queue_url
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect    = "Allow"
-        Principal = "*"
-        Action    = "sqs:SendMessage"
-        Resource  = module.sqs_catalog_events.queue_arn
-        Condition = {
-          ArnEquals = {
-            "aws:SourceArn" = aws_sns_topic.catalog_events.arn
-          }
-        }
-      }
-    ]
-  })
 }

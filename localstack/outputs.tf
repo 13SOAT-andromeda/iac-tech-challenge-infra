@@ -32,3 +32,28 @@ output "lambda_notification_service_arn" {
   description = "The ARN of the notification service lambda"
   value       = module.lambda_notification_service.function_arn
 }
+
+output "state_bucket_arn" {
+  description = "The ARN of the S3 bucket for state and artifacts"
+  value       = module.s3.bucket_arn
+}
+
+output "ecr_catalog_api_url" {
+  description = "ECR URL for the Catalog API"
+  value       = module.ecr_catalog_api.repository_url
+}
+
+output "ecr_orders_api_url" {
+  description = "ECR URL for the Orders API"
+  value       = module.ecr_orders_api.repository_url
+}
+
+output "ecr_payment_api_url" {
+  description = "ECR URL for the Payment API"
+  value       = module.ecr_payment_api.repository_url
+}
+
+output "ecr_users_api_url" {
+  description = "ECR URL for the Users API"
+  value       = module.ecr_users_api.repository_url
+}
