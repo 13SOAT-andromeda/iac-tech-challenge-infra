@@ -24,7 +24,6 @@ variable "filename" {
 variable "role_arn" {
   description = "The ARN of the IAM role for the Lambda function"
   type        = string
-  default     = "arn:aws:iam::716486244474:role/LabRole"
 }
 
 variable "timeout" {

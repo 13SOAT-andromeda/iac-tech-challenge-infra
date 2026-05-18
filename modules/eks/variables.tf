@@ -16,7 +16,6 @@ variable "subnet_ids" {
 variable "role_arn" {
   description = "IAM role ARN for the EKS cluster"
   type        = string
-  default     = "arn:aws:iam::716486244474:role/LabRole"
 }
 
 variable "role_name" {
