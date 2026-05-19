@@ -15,3 +15,29 @@ variable "image_tag" {
   type        = string
   default     = "latest"
 }
+
+variable "db_name" {
+  type    = string
+  default = "garagedb"
+}
+
+variable "db_user" {
+  type    = string
+  default = "postgres"
+}
+
+variable "db_password" {
+  type      = string
+  sensitive = true
+}
+
+variable "db_port" {
+  type    = string
+  default = "5432"
+}
+
+variable "jwt_secret" {
+  type      = string
+  sensitive = true
+}
+
