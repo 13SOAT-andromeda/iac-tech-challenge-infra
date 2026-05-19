@@ -43,7 +43,7 @@ output "ecr_users_api_url" {
   value       = module.ecr_users_api.repository_url
 }
 
-output "payments_webhook_url" {
-  description = "URL HTTPS do webhook para configurar no Mercado Pago"
-  value       = "${aws_apigatewayv2_stage.payments_default.invoke_url}/webhooks/mercadopago"
+output "payments_api_url" {
+  description = "URL base HTTPS da payments-api via API Gateway"
+  value       = aws_apigatewayv2_stage.payments_default.invoke_url
 }

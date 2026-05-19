@@ -20,19 +20,19 @@ resource "aws_apigatewayv2_api" "payments" {
   protocol_type = "HTTP"
 }
 
-resource "aws_apigatewayv2_integration" "payments_webhook" {
+resource "aws_apigatewayv2_integration" "payments_proxy" {
   api_id             = aws_apigatewayv2_api.payments.id
   integration_type   = "HTTP_PROXY"
-  integration_method = "POST"
+  integration_method = "ANY"
   integration_uri    = data.aws_lb_listener.payments_http.arn
   connection_type    = "VPC_LINK"
   connection_id      = aws_apigatewayv2_vpc_link.payments.id
 }
 
-resource "aws_apigatewayv2_route" "payments_webhook" {
+resource "aws_apigatewayv2_route" "payments_proxy" {
   api_id    = aws_apigatewayv2_api.payments.id
-  route_key = "POST /webhooks/mercadopago"
-  target    = "integrations/${aws_apigatewayv2_integration.payments_webhook.id}"
+  route_key = "ANY /{proxy+}"
+  target    = "integrations/${aws_apigatewayv2_integration.payments_proxy.id}"
 }
 
 resource "aws_apigatewayv2_stage" "payments_default" {
