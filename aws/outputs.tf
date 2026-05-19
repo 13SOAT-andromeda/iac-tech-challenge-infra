@@ -42,3 +42,8 @@ output "ecr_users_api_url" {
   description = "ECR URL for the Users API"
   value       = module.ecr_users_api.repository_url
 }
+
+output "payments_api_url" {
+  description = "URL base HTTPS da payments-api via API Gateway"
+  value       = aws_apigatewayv2_stage.payments_default.invoke_url
+}
