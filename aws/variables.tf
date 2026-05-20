@@ -13,7 +13,7 @@ variable "repository_name" {
 variable "bucket_name" {
   description = "The name of the S3 bucket for state and artifacts"
   type        = string
-  default     = "tech-challenge-bucket-andromeda-aws"
+  default     = "tech-challenge-bucket-andromeda-aws-20260520"
 }
 
 variable "node_instance_types" {
