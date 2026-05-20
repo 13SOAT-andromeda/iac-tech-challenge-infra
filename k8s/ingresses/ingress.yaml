@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tech-challenge-ingress
+  namespace: default
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/tags: kubernetes.io/cluster/eks-tech-challenge=owned
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /v1/orders
+            pathType: Prefix
+            backend:
+              service:
+                name: tech-challenge-orders-api-svc
+                port:
+                  number: 80
+          - path: /v1/catalog
+            pathType: Prefix
+            backend:
+              service:
+                name: catalog-api-svc
+                port:
+                  number: 80
+          - path: /v1/users
+            pathType: Prefix
+            backend:
+              service:
+                name: tech-challenge-users-svc
+                port:
+                  number: 80
+          - path: /v1/payments
+            pathType: Prefix
+            backend:
+              service:
+                name: payments-api-svc
+                port:
+                  number: 80

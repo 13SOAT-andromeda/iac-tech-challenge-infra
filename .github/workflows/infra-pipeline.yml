@@ -239,3 +239,6 @@ jobs:
       - name: Apply Datadog Kustomize Overlay (prod)
         run: |
           kubectl kustomize k8s/datadog/overlays/prod | kubectl apply -f -
+
+      - name: Apply Service Ingresses
+        run: kubectl apply -f k8s/ingresses/
