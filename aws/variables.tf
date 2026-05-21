@@ -21,3 +21,10 @@ variable "node_instance_types" {
   type        = list(string)
   default     = ["t3.medium"]
 }
+
+variable "internal_auth_token" {
+  description = "Shared secret token for Service-to-Service (S2S) authentication"
+  type        = string
+  sensitive   = true
+  default     = "secret-internal-token-change-me"
+}
