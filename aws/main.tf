@@ -51,8 +51,9 @@ module "eks" {
 }
 
 module "s3" {
-  source      = "../modules/s3"
-  bucket_name = var.bucket_name
+  source          = "../modules/s3"
+  bucket_name     = var.bucket_name
+  lambda_role_arn = data.aws_iam_role.lab.arn
   tags = {
     Environment = "dev"
   }
