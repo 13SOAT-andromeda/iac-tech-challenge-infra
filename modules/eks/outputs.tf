@@ -12,3 +12,8 @@ output "cluster_name" {
   description = "Kubernetes Cluster Name"
   value       = aws_eks_cluster.main.name
 }
+
+output "cluster_ca_certificate" {
+  description = "The CA certificate for the cluster"
+  value       = aws_eks_cluster.main.certificate_authority[0].data
+}

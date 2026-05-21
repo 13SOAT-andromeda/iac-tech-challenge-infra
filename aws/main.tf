@@ -60,3 +60,26 @@ module "s3" {
 }
 
 data "aws_caller_identity" "current" {}
+
+data "aws_eks_cluster_auth" "this" {
+  name = module.eks.cluster_name
+}
+
+provider "kubernetes" {
+  host                   = module.eks.cluster_endpoint
+  cluster_ca_certificate = base64decode(module.eks.cluster_ca_certificate)
+  token                  = data.aws_eks_cluster_auth.this.token
+}
+
+resource "kubernetes_secret" "internal_auth" {
+  metadata {
+    name      = "internal-auth-secret"
+    namespace = "default"
+  }
+
+  data = {
+    INTERNAL_AUTH_TOKEN = var.internal_auth_token
+  }
+
+  type = "Opaque"
+}
