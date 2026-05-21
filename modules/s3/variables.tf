@@ -10,13 +10,6 @@ variable "tags" {
 }
 
 variable "lambda_role_arn" {
-  description = "The ARN of the Lambda role that needs access to the bucket"
-  type        = string
-  default     = ""
-}
-
-
-variable "lambda_role_arn" {
   description = "ARN of the IAM role used by Lambda functions that need read access to this bucket. When set, a bucket policy granting s3:GetObject and s3:ListBucket is created so missing objects return 404 instead of 403."
   type        = string
   default     = ""
